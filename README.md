@@ -22,7 +22,7 @@ npm test                     # unit tests: enquiry service, validation, legal re
 | `/` | Home: hero, vehicle search, featured cars, why choose us, how it works (buying/selling tabs), services, customer trust, final CTA |
 | `/about` | About Us: about, story, mission, vision, values, approach, why choose us |
 | `/buy-cars` | Demo inventory with search, brand/budget/year/fuel/transmission/location filters, sorting and Load More. Server-rendered with the matching cards in the first HTML response. |
-| `/buy-cars/[slug]` | Vehicle details: gallery, specs, description, features, enquiry form (10 demo listings) |
+| `/buy-cars/[slug]` | Vehicle details: gallery, specs, description, features, enquiry form (20 demo listings) |
 | `/sell-your-car` | Car selling form (12 fields + optional photos up to 4 × 5 MB) |
 | `/services` | Service list with enquiry CTAs and 3-step process |
 | `/contact` | Contact form with enquiry categories, contact details and map slot |
@@ -71,7 +71,7 @@ Each service in `services` has a `published` flag. **Car Inspection Coordination
 
 ### Demonstration inventory
 
-The ten cars in `src/data/vehicles.ts` are **sample listings**, not vehicles for sale. The UI labels every card, detail page, search panel and Buy Cars notice accordingly. Replace the array (and photos in `public/images/cars/`) when real inventory is connected, and update or remove `siteConfig.demoNotice` once live listings are shown.
+The twenty cars in `src/data/vehicles.ts` are **sample listings**, not vehicles for sale. The UI labels every card, detail page, search panel and Buy Cars notice accordingly. Replace the array (and photos in `public/images/cars/`) when real inventory is connected, and update or remove `siteConfig.demoNotice` once live listings are shown.
 
 ## Enquiry forms and delivery
 

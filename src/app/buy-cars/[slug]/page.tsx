@@ -50,6 +50,8 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
     { label: "Transmission", value: vehicle.transmission },
     { label: "Registration", value: vehicle.registration ?? "Not provided" },
     { label: "Ownership", value: vehicle.ownership ?? "Not provided" },
+    { label: "Insurance validity", value: vehicle.insuranceValidTill },
+    { label: "Condition", value: vehicle.condition },
     { label: "Location", value: locationLabel(vehicle) },
     { label: "Body type", value: vehicle.bodyType },
   ];

@@ -477,11 +477,11 @@ test("vehicle filters: read from URL, filter, sort and rebuild query", () => {
   assert.equal(bad.brand, "");
 
   const bmw = filterAndSortVehicles(filters, "price-desc");
-  assert.equal(bmw.length, 2);
+  assert.equal(bmw.length, 4);
   assert.ok(bmw[0].price >= bmw[1].price);
   assert.ok(bmw.every((vehicle) => vehicle.brand === "BMW"));
 
-  assert.equal(filterAndSortVehicles(readFilters(new URLSearchParams()), "newest").length, 10);
+  assert.equal(filterAndSortVehicles(readFilters(new URLSearchParams()), "newest").length, 20);
   const noMatch = filterAndSortVehicles({ ...filters, q: "zzzz-no-match" }, "newest");
   assert.equal(noMatch.length, 0);
   assert.equal(filterQuery(filters, "price-desc"), "?brand=BMW&budget=2000000-4000000&sort=price-desc");

@@ -18,6 +18,8 @@ const emptyForm = {
   color: "",
   city: "",
   state: "",
+  insuranceValidTill: "",
+  condition: "Good",
   description: "",
   status: "Available" as DemoVehicleStatus,
 };
@@ -54,6 +56,8 @@ export default function AdminVehiclesPage() {
       location: { city: form.city || "Demo City", state: form.state || "Demo State" },
       registration: null,
       ownership: null,
+      insuranceValidTill: form.insuranceValidTill || "To be confirmed",
+      condition: form.condition || "Good",
       description: form.description || "Demo vehicle description.",
       features: ["Demo feature"],
       images: [{ src: "/images/cars/hyundai-i20-sportz-1.jpg", alt: "Demo vehicle photo" }],
@@ -88,6 +92,8 @@ export default function AdminVehiclesPage() {
       color: vehicle.color,
       city: vehicle.location.city,
       state: vehicle.location.state,
+      insuranceValidTill: vehicle.insuranceValidTill,
+      condition: vehicle.condition,
       description: vehicle.description,
       status: vehicle.status,
     });
@@ -118,6 +124,10 @@ export default function AdminVehiclesPage() {
             <select className="select" value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })}>
               {["Manual", "Automatic"].map((t) => <option key={t}>{t}</option>)}
             </select>
+          </label>
+          <label>Insurance validity<input className="input" value={form.insuranceValidTill} onChange={(e) => setForm({ ...form, insuranceValidTill: e.target.value })} />
+          </label>
+          <label>Condition<input className="input" value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} />
           </label>
           <label>Status
             <select className="select" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as DemoVehicleStatus })}>
