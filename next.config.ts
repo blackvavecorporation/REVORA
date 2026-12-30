@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js App Router hydrates pages with inline bootstrap/flight scripts. Remove
   // 'unsafe-inline' only after the app moves to nonce- or hash-based script loading.
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  `script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === "production" ? "" : "'unsafe-eval'"} https://challenges.cloudflare.com`.trim().replace(/\s+/g, " "),
   // next/image sets a color style attribute; Cloudflare Turnstile injects inline styles.
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://challenges.cloudflare.com",

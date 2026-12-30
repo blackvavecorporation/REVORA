@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test .test-build/tests/enquiry.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test .test-build/tests/*.test.js",
     "qa": "node scripts/qa-cdp.mjs"
   },
   "dependencies": {

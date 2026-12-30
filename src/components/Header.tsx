@@ -10,6 +10,8 @@ export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  if (pathname.startsWith("/admin") || pathname.startsWith("/customer")) return null;
+
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -45,6 +47,9 @@ export function Header() {
         </nav>
 
         <div className="header-actions">
+          <Link href="/login" className="btn btn--outline btn--sm header-cta">
+            Login
+          </Link>
           <Link href="/sell-your-car" className="btn btn--primary btn--sm header-cta">
             Sell Your Car
           </Link>
@@ -80,6 +85,9 @@ export function Header() {
               {link.label}
             </Link>
           ))}
+          <Link href="/login" className="btn btn--outline mobile-nav__cta">
+            Login
+          </Link>
           <Link href="/sell-your-car" className="btn btn--primary mobile-nav__cta">
             Sell Your Car
           </Link>

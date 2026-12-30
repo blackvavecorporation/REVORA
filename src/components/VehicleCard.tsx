@@ -1,11 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { formatINR, formatKm, locationLabel, type Vehicle } from "@/data/vehicles";
 import { IconCalendar, IconFuel, IconGauge, IconGear, IconPin } from "./Icons";
+import { useDemo } from "./demo/DemoProvider";
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const title = `${vehicle.brand} ${vehicle.model}`;
   const href = `/buy-cars/${vehicle.slug}`;
+  const { savedCars, toggleSavedCar } = useDemo();
+  const saved = savedCars.includes(vehicle.slug);
 
   return (
     <article className="car-card">
@@ -17,6 +22,9 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 390px"
         />
         <span className="car-card__badge">Demo listing</span>
+        <button type="button" className="text-btn" onClick={() => toggleSavedCar(vehicle.slug)} aria-pressed={saved}>
+          {saved ? "Saved" : "Save"}
+        </button>
       </div>
       <div className="car-card__body">
         <h3 className="car-card__title">

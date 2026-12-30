@@ -224,6 +224,17 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="section section--alt" aria-labelledby="demo-title">
+        <div className="container">
+          <h2 id="demo-title">Explore the REVORA demo</h2>
+          <p>Try the simulated admin and customer dashboards. No real login or data is used.</p>
+          <div className="cta-band__actions">
+            <Link href="/admin" className="btn btn--primary">Explore Admin Demo</Link>
+            <Link href="/customer" className="btn btn--light">Explore Customer Demo</Link>
+          </div>
+        </div>
+      </section>
+
       <CtaBand />
     </>
   );

@@ -14,9 +14,8 @@ export function FormStatus({ phase, message, kind }: FormStatusProps) {
   if (phase === "delivered") {
     return (
       <div className="form-status form-status--success" role="status">
-        <strong>Enquiry sent.</strong>
-        Thank you. Your enquiry has reached the {siteConfig.name} team. We will contact you on the phone number or email you
-        shared.
+        <strong>Demo enquiry recorded.</strong>
+        This is a simulated submission. No real message was sent. The lead now appears in the demo CRM.
       </div>
     );
   }

@@ -1,9 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { footerCompanyLinks, footerExploreLinks, siteConfig } from "@/data/site";
 import { legalDocs } from "@/data/legal";
 import { Logo } from "./Logo";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin") || pathname.startsWith("/customer")) return null;
+
   return (
     <footer className="site-footer">
       <div className="container">
@@ -65,6 +71,9 @@ export function Footer() {
         <div className="footer-bottom">
           <p>{siteConfig.copyright}</p>
           <p>{siteConfig.tagline}</p>
+          <p>
+            <Link href="/admin">Explore Admin Demo</Link> · <Link href="/customer">Explore Customer Demo</Link>
+          </p>
         </div>
       </div>
     </footer>

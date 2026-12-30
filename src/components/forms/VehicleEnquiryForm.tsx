@@ -4,7 +4,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { FormStatus } from "./FormStatus";
 import { Field, describedBy } from "./Field";
 import { TurnstileField } from "./TurnstileField";
-import { useEnquiry } from "./useEnquiry";
+import { useDemoEnquiry as useEnquiry } from "./useDemoEnquiry";
 
 type Values = { name: string; phone: string; email: string; message: string };
 
@@ -12,7 +12,7 @@ const initialValues: Values = { name: "", phone: "", email: "", message: "" };
 
 export function VehicleEnquiryForm({ vehicleSlug, vehicleName }: { vehicleSlug: string; vehicleName: string }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const { phase, errors, message, submit, clearError, resetPhase } = useEnquiry("vehicle", formRef);
+  const { phase, errors, message, submit, clearError, resetPhase } = useEnquiry("vehicle", "Buy Car");
   const [values, setValues] = useState<Values>(initialValues);
 
   const update =
@@ -21,7 +21,7 @@ export function VehicleEnquiryForm({ vehicleSlug, vehicleName }: { vehicleSlug: 
       const { value } = event.target;
       setValues((previous) => ({ ...previous, [key]: value }));
       clearError(key);
-      if (phase === "error" || phase === "not-configured") resetPhase();
+      if (phase === "error") resetPhase();
     };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
