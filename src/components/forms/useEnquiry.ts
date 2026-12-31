@@ -13,7 +13,7 @@ type SubmitExtras = { photos?: File[] };
  * It posts to /api/enquiry and never claims success unless the server reports
  * that the enquiry was actually delivered.
  */
-export function useEnquiry(kind: EnquiryKind, formRef: RefObject<HTMLFormElement | null>) {
+export function useEnquiry(kind: EnquiryKind, formRef?: RefObject<HTMLFormElement | null>) {
   const [phase, setPhase] = useState<FormPhase>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
@@ -32,6 +32,12 @@ export function useEnquiry(kind: EnquiryKind, formRef: RefObject<HTMLFormElement
       const formData = new FormData(form);
       formData.set("kind", kind);
       if (extras?.photos) {
+        formData.delete("photos");
+        if (extras.photos.reduce((sum, file) => sum + file.size, 0) > 4000000) {
+          setMessage("Please keep all photos under 4 MB combined.");
+          setPhase("error");
+          return false;
+        }
         for (const photo of extras.photos) formData.append("photos", photo, photo.name);
       }
       setPhase("submitting");

@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Test Drive Request",
-  description: `Request a simulated test drive with ${siteConfig.name}. This is demo-only and no real booking is made.`,
+  description: `Ask ${siteConfig.name} about test drive options.`,
   path: "/test-drive",
 });
 
@@ -15,14 +15,16 @@ export default function TestDrivePage() {
     <>
       <PageHero
         eyebrow="Test Drive"
-        title="Request a test drive (demo)."
-        lead="This is a simulated test drive request. No real booking, vehicle, or message delivery is used."
+        title="Request a test drive."
+        lead="This enquiry does not confirm a booking, transaction or application."
         breadcrumb={[{ label: "Home", href: "/" }, { label: "Test Drive" }]}
       />
       <section className="section">
         <div className="container form-card">
           <p className="notice notice--spaced">
-            <strong>Demo mode.</strong> Submissions are simulated and stored only in this browser's demo environment.
+            {process.env.NEXT_PUBLIC_LIVE_ENQUIRIES?.trim() === "true"
+              ? "REVORA will receive and store your details to respond to this request."
+              : "Demo only. Your request stays in this browser."}
           </p>
           <SimpleEnquiryForm variant="test-drive" />
         </div>

@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Exchange Enquiry",
-  description: `Send a simulated vehicle exchange enquiry to ${siteConfig.name}. This is demo-only and no real transaction is made.`,
+  description: `Ask ${siteConfig.name} about exchange options.`,
   path: "/exchange",
 });
 
@@ -15,14 +15,16 @@ export default function ExchangePage() {
     <>
       <PageHero
         eyebrow="Exchange"
-        title="Exchange enquiry (demo)."
-        lead="This is a simulated exchange enquiry. No real transaction or message delivery is used."
+        title="Exchange enquiry."
+        lead="This enquiry does not confirm a booking, transaction or application."
         breadcrumb={[{ label: "Home", href: "/" }, { label: "Exchange" }]}
       />
       <section className="section">
         <div className="container form-card">
           <p className="notice notice--spaced">
-            <strong>Demo mode.</strong> Submissions are simulated and stored only in this browser's demo environment.
+            {process.env.NEXT_PUBLIC_LIVE_ENQUIRIES?.trim() === "true"
+              ? "REVORA will receive and store your details to respond to this request."
+              : "Demo only. Your request stays in this browser."}
           </p>
           <SimpleEnquiryForm variant="exchange" />
         </div>

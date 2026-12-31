@@ -47,7 +47,7 @@ export function SimpleEnquiryForm({ variant, vehicle }: { variant: Variant; vehi
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate>
       <input type="hidden" name="category" value="general-enquiry" />
-      <input type="hidden" name="message" value={values.details || `${titles[variant]} demo request.`} />
+      <input type="hidden" name="message" value={`${titles[variant]} request. ${vehicle ?? ""} ${values.details}`} />
       <input type="hidden" name="vehicleName" value={vehicle ?? ""} />
       <div className="form-grid form-grid--2">
         <Field id={`${variant}-name`} label="Full Name" required error={errors.name}>

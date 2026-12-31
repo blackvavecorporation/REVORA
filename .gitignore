@@ -25,3 +25,6 @@ npm-debug.log*
 /audit-reports/evidence/
 /qa/
 /.freebuff/
+.wrangler/
+.dev.vars*
+.vercel/

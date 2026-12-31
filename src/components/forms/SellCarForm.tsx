@@ -331,6 +331,7 @@ export function SellCarForm() {
         </label>
         <div className="upload-box">
           <input
+            disabled={process.env.NEXT_PUBLIC_LIVE_ENQUIRIES?.trim() === "true" && process.env.NEXT_PUBLIC_PHOTOS_ENABLED !== "true"}
             id="sell-photos"
             name="photos"
             type="file"
@@ -342,8 +343,11 @@ export function SellCarForm() {
           />
         </div>
         <p className="field__hint" id="sell-photos-hint">
-          Add up to {LIMITS.photos} photos in JPG, PNG or WebP format, 5 MB each or smaller. Clear photos of the front,
-          rear, sides and interior help us understand your car.
+          {process.env.NEXT_PUBLIC_LIVE_ENQUIRIES?.trim() !== "true"
+            ? "Up to 4 JPG, PNG or WebP photos, 5 MB each."
+            : process.env.NEXT_PUBLIC_PHOTOS_ENABLED === "true"
+              ? "Up to 4 JPG, PNG or WebP photos, 4 MB combined."
+              : "Photo uploads are temporarily unavailable. You can still submit your details."}
         </p>
         {photoError ? (
           <p className="field__error" id="sell-photos-error" role="alert">

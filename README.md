@@ -171,3 +171,26 @@ No lint script is configured (no ESLint config in the project yet).
 
 - No git commit, push or deployment was done. Do not commit `.env.local`. No keys or secrets are in the repository.
 - Known remaining limitations: no database / lead storage, no admin panel, no PDI, finance, exchange or language-switch modules; rate limiting is per server instance; Turnstile and real delivery require the owner's keys and have not been tested against live providers.
+
+## Cloudflare enquiry intake
+
+Production uses the Next.js validation endpoint, then an authenticated Worker
+and D1. Dashboard accounts and inventory remain demo-only. Use the Cloudflare
+D1 console with restricted account access for the enquiry queue. Treat details
+as personal data. Never export them to the demo dashboard.
+
+From the repo root, use Node 24 for tests and run these commands for a Worker release.
+
+    npx wrangler@4 d1 migrations apply revora-enquiries --remote --config cloudflare/wrangler.toml
+    npx wrangler@4 deploy --config cloudflare/wrangler.toml
+
+Set INTAKE_SECRET with Wrangler secret put and use the same value for the
+Vercel production secret ENQUIRY_WEBHOOK_TOKEN. Set ENQUIRY_WEBHOOK_URL to the
+HTTPS Worker URL ending in /enquiries. Build with NEXT_PUBLIC_LIVE_ENQUIRIES=true
+only for live intake. Leave previews and local QA in demo mode.
+
+For photos, enable R2, create a private revora-enquiry-photos bucket, uncomment
+the PHOTOS binding in cloudflare/wrangler.toml and redeploy the Worker. Verify
+a test upload before rebuilding Next.js with NEXT_PUBLIC_PHOTOS_ENABLED=true.
+The live form caps uploads at 4 MB combined. When removing a lead, also remove
+its private object keys from R2. Git pushes alone do not deploy Worker changes.

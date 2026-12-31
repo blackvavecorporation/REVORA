@@ -395,7 +395,11 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
       const response = await fetchImpl()(url, {
         method: "POST",
         body: outgoing,
-        headers: { Accept: "application/json" },
+        headers: {
+          Accept: "application/json",
+          ...(env.ENQUIRY_WEBHOOK_TOKEN ? { Authorization: "Bearer " + env.ENQUIRY_WEBHOOK_TOKEN.trim() } : {}),
+        },
+        redirect: "error",
         signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       });
       try {

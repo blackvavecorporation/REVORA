@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Finance Enquiry",
-  description: `Send a simulated finance enquiry to ${siteConfig.name}. This is demo-only and no real application is submitted.`,
+  description: `Ask ${siteConfig.name} about finance options.`,
   path: "/finance",
 });
 
@@ -15,14 +15,16 @@ export default function FinancePage() {
     <>
       <PageHero
         eyebrow="Finance"
-        title="Finance enquiry (demo)."
-        lead="This is a simulated finance enquiry. No real application, approval, or message delivery is used."
+        title="Finance enquiry."
+        lead="This enquiry does not confirm a booking, transaction or application."
         breadcrumb={[{ label: "Home", href: "/" }, { label: "Finance" }]}
       />
       <section className="section">
         <div className="container form-card">
           <p className="notice notice--spaced">
-            <strong>Demo mode.</strong> Submissions are simulated and stored only in this browser's demo environment.
+            {process.env.NEXT_PUBLIC_LIVE_ENQUIRIES?.trim() === "true"
+              ? "REVORA will receive and store your details to respond to this request."
+              : "Demo only. Your request stays in this browser."}
           </p>
           <SimpleEnquiryForm variant="finance" />
         </div>

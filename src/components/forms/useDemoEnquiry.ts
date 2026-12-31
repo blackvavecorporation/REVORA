@@ -7,7 +7,15 @@ import type { DemoLead } from "@/data/demo";
 
 export type DemoFormPhase = "idle" | "submitting" | "delivered" | "error";
 
+import { useEnquiry } from "./useEnquiry";
+
 export function useDemoEnquiry(kind: EnquiryKind, source: string) {
+  const live = useEnquiry(kind);
+  const demo = useSimulatedEnquiry(kind, source);
+  return process.env.NEXT_PUBLIC_LIVE_ENQUIRIES?.trim() === "true" ? live : demo;
+}
+
+function useSimulatedEnquiry(kind: EnquiryKind, source: string) {
   const { addLead, pushToast } = useDemo();
   const [phase, setPhase] = useState<DemoFormPhase>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});

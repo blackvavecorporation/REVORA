@@ -487,3 +487,46 @@ test("vehicle filters: read from URL, filter, sort and rebuild query", () => {
   assert.equal(filterQuery(filters, "price-desc"), "?brand=BMW&budget=2000000-4000000&sort=price-desc");
   assert.equal(filterQuery(readFilters(new URLSearchParams()), "newest"), "");
 });
+
+import intake from "../cloudflare/intake";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+
+test("authenticated Next.js webhook stores contact, vehicle and seller enquiries", async () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readFileSync("cloudflare/migrations/0001_intake.sql", "utf8"));
+  const env = {
+    INTAKE_SECRET: "test-secret",
+    DB: { prepare: (sql: string) => ({
+      bind: (...values: string[]) => ({ run: async () => db.prepare(sql).run(...values) }),
+    }) },
+  };
+  const url = SITE + "/enquiries";
+  assert.equal((await intake.fetch(new Request(url, { method: "POST" }), env)).status, 401);
+  const handle = handler({ ENQUIRY_WEBHOOK_URL: url, ENQUIRY_WEBHOOK_TOKEN: env.INTAKE_SECRET },
+    { fetchImpl: async (input, init) => intake.fetch(new Request(input, init), env) });
+  for (const form of [contactForm(), sellForm(), contactForm({ kind: "vehicle", vehicle: "test-car", vehicleName: "Test Car" })]) {
+    assert.equal((await handle(post(form))).status, 200);
+  }
+  assert.equal(db.prepare("SELECT count(*) AS n FROM enquiries").get()?.n, 3);
+  db.close();
+});
+
+test("missing R2 rejects photos and failed database writes clean up uploaded files", async () => {
+  const form = sellForm();
+  form.append("photos", new Blob(["test"], { type: "image/jpeg" }), "private.jpg");
+  const request = () => new Request(SITE + "/enquiries", {
+    method: "POST", headers: { Authorization: "Bearer test" }, body: form,
+  });
+  const env = { INTAKE_SECRET: "test", DB: { prepare() { throw Error("offline"); } } };
+  assert.equal((await intake.fetch(request(), env)).status, 503);
+  const uploaded: string[] = [];
+  const deleted: string[] = [];
+  const PHOTOS = {
+    put: async (key: string) => uploaded.push(key),
+    delete: async (keys: string[]) => { deleted.push(...keys); },
+  };
+  assert.equal((await intake.fetch(request(), { ...env, PHOTOS })).status, 503);
+  assert.equal(uploaded.length, 1);
+  assert.deepEqual(deleted, uploaded);
+});

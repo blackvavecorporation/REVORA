@@ -12,6 +12,9 @@ export function FormStatus({ phase, message, kind }: FormStatusProps) {
   if (phase === "idle" || phase === "submitting") return null;
 
   if (phase === "delivered") {
+    if (process.env.NEXT_PUBLIC_LIVE_ENQUIRIES?.trim() === "true") {
+      return <div className="form-status form-status--success" role="status">Thank you. We received your enquiry.</div>;
+    }
     return (
       <div className="form-status form-status--success" role="status">
         <strong>Demo enquiry recorded.</strong>
