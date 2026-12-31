@@ -530,3 +530,18 @@ test("missing R2 rejects photos and failed database writes clean up uploaded fil
   assert.equal(uploaded.length, 1);
   assert.deepEqual(deleted, uploaded);
 });
+
+import siteWorker from "../cloudflare/site";
+
+test("Cloudflare site validates before persisting directly to D1", async () => {
+  let writes = 0;
+  const env = {
+    ASSETS: { fetch: async () => new Response("static") },
+    DB: { prepare: () => ({ bind: () => ({ run: async () => ++writes }) }) },
+  };
+  assert.equal((await siteWorker.fetch(post(contactForm({ name: "" })), env)).status, 422);
+  assert.equal(writes, 0);
+  const response = await siteWorker.fetch(post(contactForm()), env);
+  assert.equal((await readJson(response)).provider, "d1");
+  assert.equal(writes, 1);
+});

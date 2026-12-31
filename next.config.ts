@@ -34,9 +34,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(process.env.CF_EXPORT ? { output: "export" as const } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    unoptimized: !!process.env.CF_EXPORT,
     formats: ["image/avif", "image/webp"],
     // Cache optimised images for 30 days instead of the 60-second default.
     minimumCacheTTL: 2592000,

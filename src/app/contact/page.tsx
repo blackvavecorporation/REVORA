@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { QueryContactForm } from "@/components/QueryForms";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { IconClock, IconMail, IconPhone, IconPin } from "@/components/Icons";
@@ -17,7 +19,7 @@ type ContactPageProps = {
 };
 
 export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const resolved = await searchParams;
+  const resolved = process.env.CF_EXPORT ? {} as Awaited<typeof searchParams> : await searchParams;
   const rawCategory = Array.isArray(resolved.category) ? resolved.category[0] : resolved.category;
   const defaultCategory = enquiryCategories.some((item) => item.value === rawCategory) ? (rawCategory as string) : "";
 
@@ -49,7 +51,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             <p className="form-card__intro">
               Fields marked with * are required. Choose the category that fits your question best.
             </p>
-            <ContactForm defaultCategory={defaultCategory} />
+            {process.env.CF_EXPORT ? (
+              <Suspense fallback={null}><QueryContactForm /></Suspense>
+            ) : <ContactForm defaultCategory={defaultCategory} />}
           </div>
 
           <aside className="side-panel" aria-labelledby="contact-details-title">

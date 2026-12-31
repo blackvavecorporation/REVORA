@@ -44,6 +44,7 @@ export type EnquiryHandlerOptions = {
   env?: Record<string, string | undefined>;
   /** Fetch implementation for provider calls. Defaults to global fetch. */
   fetchImpl?: typeof fetch;
+  persist?: (form: FormData) => Promise<Response>;
   /** Clock, injectable for tests. */
   now?: () => number;
   /** Structured logger. Never receives names, emails, phone numbers or message bodies. */
@@ -229,10 +230,10 @@ class SlidingWindowLimiter {
 // Handler factory
 // ---------------------------------------------------------------------------
 
-type DeliverySuccess = { ok: true; provider: "webhook" | "resend" };
+type DeliverySuccess = { ok: true; provider: "webhook" | "resend" | "d1" };
 type DeliveryFailure = {
   ok: false;
-  provider: "webhook" | "resend";
+  provider: "webhook" | "resend" | "d1";
   reason: "timeout" | "network" | "provider_status" | "provider_error";
   status?: number;
 };
@@ -392,6 +393,11 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
     outgoing.set("summary", summary);
     for (const file of photos) outgoing.append("photos", file, subjectLine(file.name, 120) || "photo");
     try {
+      if (options.persist) {
+        const saved = await options.persist(outgoing);
+        return saved.ok ? { ok: true, provider: "d1" }
+          : { ok: false, provider: "d1", reason: "provider_status", status: saved.status };
+      }
       const response = await fetchImpl()(url, {
         method: "POST",
         body: outgoing,
@@ -571,7 +577,7 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
     const webhookUrl = (env.ENQUIRY_WEBHOOK_URL ?? "").trim();
     const resendKey = (env.RESEND_API_KEY ?? "").trim();
     const toEmail = (env.ENQUIRY_TO_EMAIL ?? "").trim();
-    const hasDelivery = webhookUrl !== "" || (resendKey !== "" && toEmail !== "");
+    const hasDelivery = !!options.persist || webhookUrl !== "" || (resendKey !== "" && toEmail !== "");
 
     if (!hasDelivery) {
       // Validated but not sent. Never claim success; the browser shows an honest notice.
@@ -594,7 +600,7 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
 
     // 8. Deliver.
     const summary = buildSummary(kind, data, photoNames, business.name);
-    const outcome = webhookUrl
+    const outcome = options.persist || webhookUrl
       ? await sendWebhook(env, kind, data, summary, photos)
       : await sendResendEmail(
           env,

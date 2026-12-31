@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { QueryCarBrowser } from "@/components/QueryForms";
 import type { Metadata } from "next";
 import { CarBrowser } from "@/components/CarBrowser";
 import { PageHero } from "@/components/PageHero";
@@ -16,7 +18,7 @@ type BuyCarsPageProps = {
 };
 
 export default async function BuyCarsPage({ searchParams }: BuyCarsPageProps) {
-  const resolved = await searchParams;
+  const resolved = process.env.CF_EXPORT ? {} as Awaited<typeof searchParams> : await searchParams;
   // Filters are read on the server so the first HTML response already contains the
   // matching vehicle cards and the filter panel (no loading fallback, no layout shift).
   const params = {
@@ -43,7 +45,9 @@ export default async function BuyCarsPage({ searchParams }: BuyCarsPageProps) {
 
       <section className="section section--tight buyers-section" aria-label="Pre-owned car listings">
         <div className="container">
-          <CarBrowser key={stateKey} initialFilters={initialFilters} initialSort={initialSort} />
+          {process.env.CF_EXPORT ? (
+              <Suspense fallback={null}><QueryCarBrowser /></Suspense>
+            ) : <CarBrowser key={stateKey} initialFilters={initialFilters} initialSort={initialSort} />}
         </div>
       </section>
     </>

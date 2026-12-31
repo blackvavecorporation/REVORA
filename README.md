@@ -148,7 +148,7 @@ All photos are local in `public/images/` and served through `next/image` (AVIF/W
 
 ## Deployment
 
-- Needs a **Node.js host** (Vercel, Netlify with Next runtime, a Node server, etc.). The project cannot be exported as a fully static site because of `/api/enquiry`, the dynamic `/contact` and `/buy-cars` pages, and `next/image` optimisation.
+- The default Next.js build needs a Node.js host. For Cloudflare use the separate build below.
 - Set the environment variables from `.env.example` in the hosting dashboard **before building** (public variables are inlined at build time).
 - Serve over HTTPS so HSTS applies. If a CDN/proxy handles TLS termination, keep `X-Forwarded-For`/`X-Real-If` trustworthy and set `ENQUIRY_TRUSTED_PROXY=true`.
 - Check `/api/enquiry` and response headers after deploy (for example with `audit-reports/tools/http-probe.mjs`).
@@ -172,7 +172,23 @@ No lint script is configured (no ESLint config in the project yet).
 - No git commit, push or deployment was done. Do not commit `.env.local`. No keys or secrets are in the repository.
 - Known remaining limitations: no database / lead storage, no admin panel, no PDI, finance, exchange or language-switch modules; rate limiting is per server instance; Turnstile and real delivery require the owner's keys and have not been tested against live providers.
 
-## Cloudflare enquiry intake
+## Cloudflare website
+
+Run `npm ci` with Node 24, then `npm run cf:deploy` with a Wrangler login for
+the REVORA account. This builds the frontend, generates production security
+headers and publishes the assets and API together to
+https://revora-web.blackvavecorporation.workers.dev. Run this after frontend
+or Worker changes. The GitHub push alone does not publish this Worker.
+
+The Cloudflare build exports Next.js pages with original image assets.
+Contact category and car search parameters are read on the client.
+Only /api/enquiry uses the Worker application code. It validates requests
+and writes directly to D1. There is no runtime Vercel dependency.
+To change the canonical host, edit NEXT_PUBLIC_SITE_URL in the build script.
+To enable photos, bind the private PHOTOS bucket in cloudflare/site.toml
+and update the photo flag in scripts/cloudflare-build.mjs after storage testing.
+
+## Vercel fallback and standalone Cloudflare enquiry intake
 
 Production uses the Next.js validation endpoint, then an authenticated Worker
 and D1. Dashboard accounts and inventory remain demo-only. Use the Cloudflare
