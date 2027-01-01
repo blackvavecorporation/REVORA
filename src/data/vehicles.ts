@@ -22,6 +22,12 @@ export type Vehicle = {
   variant: string;
   bodyType: string;
   year: number;
+  referenceYear?: boolean;
+  modelLaunch?: number;
+  releaseYear?: number;
+  source?: string;
+  launchSource?: string;
+  engineCC?: number;
   price: number;
   km: number;
   fuel: FuelType;

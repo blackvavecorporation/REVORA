@@ -87,3 +87,61 @@ test("D1 customer sessions isolate favourites, reject role injection and expire 
   assert.equal((await call("my-enquiries", fresh)).status, 401);
   db.close();
 });
+
+test("Indian catalogue keeps references distinct from dealer stock and model debuts distinct from releases", async () => {
+  const db = new DatabaseSync(":memory:");
+  for (const name of ["0001_intake", "0002_accounts", "0003_india_catalogue"])
+    db.exec(readFileSync("cloudflare/migrations/" + name + ".sql", "utf8"));
+  const env = {
+    DB: {
+      prepare: (query: string) => ({
+        bind: () => ({
+          all: async () => ({ results: db.prepare(query).all() }),
+        }),
+      }),
+    },
+  } as unknown as Backend;
+  const response = await api(new Request("https://revora.test/api/cars"), env);
+  const cars = (await response.json()) as Array<{
+    brand: string;
+    model: string;
+    slug: string;
+    price?: number;
+    source?: string;
+    releaseYear?: number;
+    modelLaunch?: number;
+    launchSource?: string;
+    features: string[];
+  }>;
+  assert.equal(cars.length, 2125);
+  assert.equal(new Set(cars.map((c) => c.slug)).size, cars.length);
+  for (const brand of [
+    "Tata",
+    "Mahindra",
+    "Kia",
+    "Maruti Suzuki",
+    "Volkswagen",
+    "Skoda",
+    "Honda",
+    "Hyundai",
+    "Ford",
+    "Toyota",
+    "BMW",
+    "Audi",
+    "Mercedes-Benz",
+  ])
+    assert.ok(
+      cars.some((c) => c.brand === brand),
+      brand,
+    );
+  for (const car of cars.filter((c) => c.slug.startsWith("in-"))) {
+    assert.equal(car.price, undefined);
+    assert.ok(car.source?.startsWith("https://"));
+    assert.ok(Array.isArray(car.features));
+    if (car.modelLaunch)
+      assert.ok(car.launchSource?.startsWith("https://") && !car.releaseYear);
+  }
+  assert.ok(cars.some((c) => c.model === "EcoSport" && c.releaseYear === 2017));
+  assert.ok(cars.some((c) => c.model === "Nexon" && c.modelLaunch === 2017));
+  db.close();
+});

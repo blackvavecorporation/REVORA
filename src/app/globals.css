@@ -3458,3 +3458,26 @@ a.contact-list__value:hover {
   color: #17191d;
 }
 .car-card__media .car-save[aria-pressed="true"] { background: #17191d; color: white; }
+
+.spec-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #f3f5f7;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+}
+.spec-card ul, .catalogue-specs ul {
+  margin: 12px 0 20px;
+  padding-left: 20px;
+  list-style: disc;
+  line-height: 1.7;
+}
+.spec-card ul { font-size: 14px; color: #495363; }
+.spec-card .car-card__body { overflow-wrap: anywhere; }
+.spec-card .car-card__foot { flex-wrap: wrap; }
+.catalogue-specs { margin: 24px 0; padding: clamp(18px,4vw,40px); border: 1px solid var(--line); }
+.catalogue-specs ul { columns: 2 270px; }
+.catalogue-specs li { break-inside: avoid; }
+.catalogue-specs p { margin: 12px 0; }

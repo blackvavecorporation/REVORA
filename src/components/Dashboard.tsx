@@ -98,7 +98,7 @@ function Stock() {
         {error && <p role="alert">{error}</p>}
       </form>
       <h2>Published cars</h2>
-      {cars.map((car) => (
+      {cars.filter(car=>!car.source).map((car) => (
         <div key={car.slug} className="notice notice--spaced">
           {car.brand} {car.model} {car.variant} ·{" "}
           {car.price ? "In stock" : "Catalogue"}

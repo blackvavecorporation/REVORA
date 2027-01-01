@@ -19,7 +19,7 @@ export default function BuyCarsPage() {
       <PageHero
         eyebrow="Buy Cars"
         title="Find a pre-owned car that fits your life."
-        lead="Use the filters to shortlist cars by brand, budget, year, fuel, transmission and location. Every card shows the key facts upfront, so you can compare at your own pace."
+        lead="Choose a brand, model and variant to explore Indian-market cars. Compare equipment and check the release references before you enquire."
         breadcrumb={[{ label: "Home", href: "/" }, { label: "Buy Cars" }]}
         overlap
       />

@@ -91,7 +91,7 @@ export function VehicleSearchForm() {
         <Field id="search-model" label="Model or variant">
           <datalist id="car-variants">
             {cars
-              .filter((c) => !values.brand || values.brand === c.brand)
+              .filter((c) => values.brand === c.brand)
               .map((c) => (
                 <option key={c.slug} value={c.model + " " + c.variant} />
               ))}

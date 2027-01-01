@@ -52,6 +52,10 @@ export function Store({ children }: { children: ReactNode }) {
         setCars(
           rows.map((car) => ({
             ...car,
+            year: car.year || car.releaseYear || car.modelLaunch || 0,
+            images: car.images || [],
+            features: car.features || [],
+            bodyType: car.bodyType || "",
             location: car.location || { city: "India", state: "" },
             price: car.price || 0,
             km: car.km || 0,
@@ -100,7 +104,9 @@ export function useOptions() {
   const { cars } = useStore();
   return {
     vehicleBrands: [...new Set(cars.map((v) => v.brand))].sort(),
-    vehicleYears: [...new Set(cars.map((v) => v.year))].sort((a, b) => b - a),
+    vehicleYears: [...new Set(cars.map((v) => v.year).filter(Boolean))].sort(
+      (a, b) => b - a,
+    ),
     vehicleLocations: [
       ...new Set(cars.filter((v) => v.price).map(locationLabel)),
     ].sort(),
@@ -114,6 +120,7 @@ export function Featured() {
     <>
       {cars
         .filter((v) => v.featured)
+        .sort((a, b) => Number(Boolean(b.price)) - Number(Boolean(a.price)))
         .slice(0, 6)
         .map((vehicle) => (
           <VehicleCard key={vehicle.slug} vehicle={vehicle} />
@@ -137,9 +144,91 @@ export function CarDetail({ slug }: { slug: string }) {
       <Link href="/buy-cars">← All cars</Link>
       <h1>{title}</h1>
       <p>
-        {car.year} · {car.fuel} · {car.transmission} · {car.bodyType}
+        {[
+          car.year && (!car.source || car.referenceYear) ? car.year : null,
+          car.fuel,
+          car.transmission,
+          car.bodyType,
+          car.engineCC && car.engineCC + " cc",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
-      <Gallery key={slug} images={car.images} label={title} />
+      {!!car.images.length && (
+        <Gallery key={slug} images={car.images} label={title} />
+      )}
+      {car.source && (
+        <div className="catalogue-specs">
+          <h2>{car.releaseYear ? "Launch equipment" : "Variant details"}</h2>
+          {car.releaseYear ? (
+            <p>India release · {car.releaseYear}</p>
+          ) : (
+            <p>
+              {car.modelLaunch && (
+                <>
+                  Model introduced in India ·{" "}
+                  <a
+                    className="text-link"
+                    href={car.launchSource}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {car.modelLaunch}
+                  </a>
+                  <br />
+                </>
+              )}
+              Exact variant release year unverified. Equipment can differ by
+              production year.
+            </p>
+          )}
+          {car.features.length > 0 ? (
+            <ul>
+              {car.features.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Equipment list unavailable for this trim.</p>
+          )}
+          <a
+            className="text-link"
+            href={car.source}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {car.releaseYear || car.referenceYear
+              ? "Release reference"
+              : "CarDekho variant reference"}{" "}
+            ↗
+          </a>
+          {!car.releaseYear && !car.referenceYear && (
+            <p>
+              <small>
+                Adapted from{" "}
+                <a href="https://huggingface.co/datasets/bhavabhuthi/tco-india">
+                  bhavabhuthi / tco-india
+                </a>{" "}
+                ·{" "}
+                <a href="https://creativecommons.org/licenses/by/4.0/">
+                  CC BY 4.0
+                </a>
+              </small>
+            </p>
+          )}
+          <p>
+            <Link
+              className="text-link"
+              href={
+                "/buy-cars?" +
+                new URLSearchParams({ brand: car.brand, model: car.model })
+              }
+            >
+              Browse all {car.model} variants →
+            </Link>
+          </p>
+        </div>
+      )}
       <div className="notice notice--spaced">
         {car.price
           ? "₹" +
@@ -148,7 +237,7 @@ export function CarDetail({ slug }: { slug: string }) {
             car.km.toLocaleString("en-IN") +
             " km · " +
             locationLabel(car)
-          : "Indian model reference. Photos are illustrative. Ask about available cars."}
+          : "Indian catalogue reference. Confirm availability and equipment before purchase."}
       </div>
       <button className="btn btn--outline" onClick={() => save(slug)}>
         {session?.saved.includes(slug) ? "Remove from saved" : "Save car"}

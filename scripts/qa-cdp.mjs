@@ -150,6 +150,14 @@ const readForm = `JSON.stringify({
 })`;
 
 const cases = [
+  {
+    name: "india-variants", path: "/buy-cars?brand=Tata&model=Nexon&variant=Smart", viewport: desktop,
+    report: `JSON.stringify({model:document.querySelector("#filter-model")?.value, variant:document.querySelector("#filter-variant")?.value, cards:document.querySelectorAll(".spec-card").length, title:document.querySelector(".car-card__title")?.innerText})`,
+  },
+  {
+    name: "india-release", path: "/car?slug=in-ford-mustang-2016-gt-5-0-v8-at", viewport: mobile,
+    report: `JSON.stringify({title:document.querySelector("h1")?.innerText, specs:document.querySelector(".catalogue-specs")?.innerText.slice(0,165)})`,
+  },
   // ---------- Desktop homepage sections ----------
   { name: "d-home-top", path: "/", viewport: desktop },
   { name: "d-home-featured", path: "/", viewport: desktop, scrollTo: "#featured-title" },

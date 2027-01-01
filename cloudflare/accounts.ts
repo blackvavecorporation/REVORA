@@ -193,12 +193,28 @@ export async function api(req: Request, env: Backend) {
     return error("Invalid request origin or format.", 403);
   if (!post && req.method !== "GET") return error("Method not allowed", 405);
   if (pathname === "/api/cars" && !post) {
+    // Aggregate in bounded chunks to keep each D1 result row below its size limit.
+    const cache = (
+      globalThis as typeof globalThis & { caches?: { default?: Cache } }
+    ).caches?.default;
+    const key = origin + "/api/cars?schema=3";
+    const cached = await cache?.match(key);
+    if (cached) return cached;
     const rows = await sql(
-      "SELECT slug,data FROM cars WHERE published=1 ORDER BY rowid DESC",
+      "SELECT group_concat(json_set(data,'$.slug',slug)) AS payload FROM cars WHERE published=1 GROUP BY rowid / 100 ORDER BY rowid / 100 DESC",
     ).all();
-    return json(
-      rows.results.map((row) => ({ ...JSON.parse(row.data), slug: row.slug })),
+    const response = new Response(
+      "[" + rows.results.map((r) => r.payload).join(",") + "]",
+      {
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=0, s-maxage=60",
+        },
+      },
     );
+    if (cache && rows.results.length > 1)
+      await cache.put(key, response.clone()).catch(() => {});
+    return response;
   }
   if (post && pathname === "/api/logout") {
     await sql(

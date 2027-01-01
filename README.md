@@ -220,3 +220,34 @@ node scripts/media.mjs and then Wrangler kv bulk put .wrangler/media.json
 
 The older revora-intake Worker remains a separate webhook for legacy clients.
 It does not serve the website or own customer sessions.
+
+### Indian model and trim catalogue
+
+Migration 0003 adds 2,047 CarDekho records from
+[bhavabhuthi / tco-india](https://huggingface.co/datasets/bhavabhuthi/tco-india)
+and 71 launch configurations from Indian manufacturer announcements and
+automotive reporting. The tco-india compilation is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation
+joins model and variant records, normalises make names, selects technical
+fields and links the original sources. The catalogue is separate from
+dealer stock. A catalogue entry implies neither a price nor availability.
+
+- A model introduction refers to the named model in India. A particular
+  generation, fuel type or trim may have arrived later.
+- A release year identifies the documented launch or revision of a
+  configuration. A reference year on the original seven entries is a
+  vehicle year. Equipment lists are partial, with missing data left blank.
+- Public catalogue responses may be cached for 60 seconds. Private account
+  and enquiry data are separate and never included in those responses.
+
+For audit only, the generator uses Python and DuckDB with the two files
+from the dataset car directory in .wrangler/catalog. The original SHA-256
+checksums are listed below. Use a new migration for subsequent changes.
+
+- models.parquet 7EFF8201CC5BB282F49CC1A63187B2B31D10BE55F6239F0DFC1EF12B216FB1A6
+- variants.parquet 9960D03CDBC15F6C4A9BB85FECB89824F79EFF4669BC8F86E63CE70A9EAD488B
+
+The generator is scripts/india_catalogue.py. Launch references are in
+scripts/india-launches.json and the historical configuration sources
+are embedded in the generator. Do not substitute a model launch date for
+missing variant history. Run npm test before applying a new migration.
