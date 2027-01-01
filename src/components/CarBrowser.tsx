@@ -259,13 +259,6 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
           </strong>{" "}
           {siteConfig.demoNotice} Year filters use the labelled model debut,
           release or vehicle year.{" "}
-          <a
-            className="text-link"
-            href="https://huggingface.co/datasets/bhavabhuthi/tco-india"
-          >
-            Adapted from tco-india
-          </a>{" "}
-          · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
         </p>
       </div>
 

@@ -251,3 +251,17 @@ The generator is scripts/india_catalogue.py. Launch references are in
 scripts/india-launches.json and the historical configuration sources
 are embedded in the generator. Do not substitute a model launch date for
 missing variant history. Run npm test before applying a new migration.
+
+### Catalogue visuals
+
+The studio and india image sheets in assets contain 32 original AI-generated
+illustrations. They are shared by model or body type and do not document
+the exact trim. Run node scripts/studio.mjs to package them and upload with
+Wrangler kv bulk put .wrangler/studio.json --binding MEDIA --remote --config
+cloudflare/site.toml. Migration 0004 assigns only previously missing images.
+Dealer photographs remain separate. Private provenance fields stay in D1.
+The catalogue compilation attribution is available at /credits.txt.
+
+For signed-in layout tests only, set QA_DASHBOARD=1 and QA_ONLY to
+d-account,m-account,d-admin,m-admin,m-saved,m-stock. The browser test
+uses a synthetic account and empty request history.

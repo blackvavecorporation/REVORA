@@ -69,7 +69,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p>{siteConfig.copyright}</p>
+          <p>{siteConfig.copyright} · <a href="/credits.txt">Data credits</a></p>
           <p>{siteConfig.tagline}</p>
           <p>
             <Link href="/login">Sign in or register</Link> · <Link href="/customer">My account</Link>

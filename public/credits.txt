@@ -1,0 +1,8 @@
+REVORA catalogue credits
+
+The Indian vehicle catalogue adapts factual fields from bhavabhuthi / tco-india.
+Compilation licensed under Creative Commons Attribution 4.0 International.
+Source identifier: huggingface.co/datasets/bhavabhuthi/tco-india
+Licence identifier: creativecommons.org/licenses/by/4.0/
+Changes include selected specifications, normalised make names and added historical releases.
+REVORA illustrations are visual guides and do not establish the exact appearance of a trim.

@@ -145,7 +145,9 @@ export function CarDetail({ slug }: { slug: string }) {
       <h1>{title}</h1>
       <p>
         {[
-          car.year && (!car.source || car.referenceYear) ? car.year : null,
+          car.year && (!car.illustration || car.referenceYear)
+            ? car.year
+            : null,
           car.fuel,
           car.transmission,
           car.bodyType,
@@ -154,10 +156,24 @@ export function CarDetail({ slug }: { slug: string }) {
           .filter(Boolean)
           .join(" · ")}
       </p>
-      {!!car.images.length && (
-        <Gallery key={slug} images={car.images} label={title} />
+      {car.illustration && car.images.length ? (
+        <figure className="studio-detail">
+          <img
+            width="384"
+            height="256"
+            src={car.images[0].src}
+            alt={car.images[0].alt}
+          />
+          <figcaption>
+            Illustration · Actual model and trim may differ
+          </figcaption>
+        </figure>
+      ) : (
+        !!car.images.length && (
+          <Gallery key={slug} images={car.images} label={title} />
+        )
       )}
-      {car.source && (
+      {!car.price && (
         <div className="catalogue-specs">
           <h2>{car.releaseYear ? "Launch equipment" : "Variant details"}</h2>
           {car.releaseYear ? (
@@ -166,15 +182,7 @@ export function CarDetail({ slug }: { slug: string }) {
             <p>
               {car.modelLaunch && (
                 <>
-                  Model introduced in India ·{" "}
-                  <a
-                    className="text-link"
-                    href={car.launchSource}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {car.modelLaunch}
-                  </a>
+                  Model introduced in India · {car.modelLaunch}
                   <br />
                 </>
               )}
@@ -190,31 +198,6 @@ export function CarDetail({ slug }: { slug: string }) {
             </ul>
           ) : (
             <p>Equipment list unavailable for this trim.</p>
-          )}
-          <a
-            className="text-link"
-            href={car.source}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {car.releaseYear || car.referenceYear
-              ? "Release reference"
-              : "CarDekho variant reference"}{" "}
-            ↗
-          </a>
-          {!car.releaseYear && !car.referenceYear && (
-            <p>
-              <small>
-                Adapted from{" "}
-                <a href="https://huggingface.co/datasets/bhavabhuthi/tco-india">
-                  bhavabhuthi / tco-india
-                </a>{" "}
-                ·{" "}
-                <a href="https://creativecommons.org/licenses/by/4.0/">
-                  CC BY 4.0
-                </a>
-              </small>
-            </p>
           )}
           <p>
             <Link

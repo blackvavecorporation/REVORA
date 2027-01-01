@@ -90,7 +90,12 @@ test("D1 customer sessions isolate favourites, reject role injection and expire 
 
 test("Indian catalogue keeps references distinct from dealer stock and model debuts distinct from releases", async () => {
   const db = new DatabaseSync(":memory:");
-  for (const name of ["0001_intake", "0002_accounts", "0003_india_catalogue"])
+  for (const name of [
+    "0001_intake",
+    "0002_accounts",
+    "0003_india_catalogue",
+    "0004_catalogue_images",
+  ])
     db.exec(readFileSync("cloudflare/migrations/" + name + ".sql", "utf8"));
   const env = {
     DB: {
@@ -112,6 +117,7 @@ test("Indian catalogue keeps references distinct from dealer stock and model deb
     modelLaunch?: number;
     launchSource?: string;
     features: string[];
+    images: { src: string }[];
   }>;
   assert.equal(cars.length, 2125);
   assert.equal(new Set(cars.map((c) => c.slug)).size, cars.length);
@@ -134,12 +140,13 @@ test("Indian catalogue keeps references distinct from dealer stock and model deb
       cars.some((c) => c.brand === brand),
       brand,
     );
-  for (const car of cars.filter((c) => c.slug.startsWith("in-"))) {
+  for (const car of cars) {
     assert.equal(car.price, undefined);
-    assert.ok(car.source?.startsWith("https://"));
+    assert.equal(car.source, undefined);
+    assert.equal(car.launchSource, undefined);
+    assert.ok(car.images[0].src.startsWith("/images/"));
     assert.ok(Array.isArray(car.features));
-    if (car.modelLaunch)
-      assert.ok(car.launchSource?.startsWith("https://") && !car.releaseYear);
+    if (car.modelLaunch) assert.ok(!car.releaseYear);
   }
   assert.ok(cars.some((c) => c.model === "EcoSport" && c.releaseYear === 2017));
   assert.ok(cars.some((c) => c.model === "Nexon" && c.modelLaunch === 2017));

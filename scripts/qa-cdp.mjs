@@ -306,6 +306,26 @@ const cases = [
 const reports = [];
 const problems = [];
 const only = process.env.QA_ONLY ? process.env.QA_ONLY.split(",").map((name) => name.trim()) : null;
+// Render signed-in layouts with a synthetic profile and no customer data.
+if (process.env.QA_DASHBOARD === "1") {
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `{
+    const original=window.fetch.bind(window);
+    window.fetch=(input,options)=>{
+      const path=new URL(input.url||input,location.href).pathname;
+      if(path==="/api/me")return Promise.resolve(Response.json({
+        user:{name:"Arun Kumar",email:"arun@example.invalid",role:location.pathname.startsWith("/admin")?"admin":"customer"},
+        saved:location.pathname.includes("saved-cars")?["in-ford-mustang-2016-gt-5-0-v8-at"]:[]
+      }));
+      if(["/api/my-enquiries","/api/enquiries"].includes(path))return Promise.resolve(Response.json([]));
+      return original(input,options);
+    };
+  }` });
+  for (const [key,route] of [["account","/customer"],["saved","/customer/saved-cars"],["admin","/admin"],["stock","/admin/vehicles"]]) {
+    for(const [size,viewport] of [["d",desktop],["m",mobile]]){
+      cases.push({name:size+"-"+key,path:route,viewport,report:`JSON.stringify({title:document.querySelector("main h1")?.innerText,nav:!!document.querySelector(".desk-side"),images:[...document.querySelectorAll("main img")].filter(i=>i.complete&&i.naturalWidth).length})`});
+    }
+  }
+}
 const activeCases = only ? cases.filter((testCase) => only.includes(testCase.name)) : cases;
 
 for (const testCase of activeCases) {

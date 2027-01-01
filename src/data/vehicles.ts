@@ -25,8 +25,8 @@ export type Vehicle = {
   referenceYear?: boolean;
   modelLaunch?: number;
   releaseYear?: number;
-  source?: string;
-  launchSource?: string;
+  illustration?: boolean;
+
   engineCC?: number;
   price: number;
   km: number;

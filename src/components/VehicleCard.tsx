@@ -17,13 +17,24 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const { session, save: toggleSavedCar } = useStore();
   const saved = session?.saved.includes(vehicle.slug);
 
-  if (!vehicle.images?.length)
+  if (vehicle.illustration || !vehicle.images?.length)
     return (
       <article className="car-card spec-card">
-        <div className="spec-heading">
-          <span>{vehicle.brand}</span>
+        <div className="car-card__media studio-media">
+          {vehicle.images?.[0] && (
+            <Link href={href}>
+              <Image
+                src={vehicle.images[0].src}
+                alt={vehicle.images[0].alt}
+                fill
+                sizes="384px"
+                unoptimized
+              />
+            </Link>
+          )}
+          <span className="car-card__badge">Illustration</span>
           <button
-            className="text-btn"
+            className="btn btn--outline btn--sm car-save"
             type="button"
             aria-pressed={saved}
             onClick={() => toggleSavedCar(vehicle.slug)}
@@ -33,7 +44,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         </div>
         <div className="car-card__body">
           <h3 className="car-card__title">
-            <Link href={href}>{vehicle.model}</Link>
+            <Link href={href}>{title}</Link>
           </h3>
           <p className="car-card__variant">{vehicle.variant}</p>
           <p>

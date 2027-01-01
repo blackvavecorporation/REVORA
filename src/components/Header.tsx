@@ -8,11 +8,9 @@ import { navLinks } from "@/data/site";
 import { Logo } from "./Logo";
 
 export function Header() {
-  const {session}=useStore();
+  const { session } = useStore();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-
-  if (pathname.startsWith("/admin") || pathname.startsWith("/customer")) return null;
 
   useEffect(() => {
     setOpen(false);
@@ -28,7 +26,9 @@ export function Header() {
   }, [open]);
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="site-header">
@@ -49,10 +49,16 @@ export function Header() {
         </nav>
 
         <div className="header-actions">
-          <Link href={session?.user?"/customer":"/login"} className="btn btn--outline btn--sm header-cta">
-            {session?.user?"My account":"Login"}
+          <Link
+            href={session?.user ? "/customer" : "/login"}
+            className="btn btn--outline btn--sm header-cta"
+          >
+            {session?.user ? "My account" : "Login"}
           </Link>
-          <Link href="/sell-your-car" className="btn btn--primary btn--sm header-cta">
+          <Link
+            href="/sell-your-car"
+            className="btn btn--primary btn--sm header-cta"
+          >
             Sell Your Car
           </Link>
           <button
@@ -87,10 +93,16 @@ export function Header() {
               {link.label}
             </Link>
           ))}
-          <Link href={session?.user?"/customer":"/login"} className="btn btn--outline mobile-nav__cta">
-            {session?.user?"My account":"Login"}
+          <Link
+            href={session?.user ? "/customer" : "/login"}
+            className="btn btn--outline mobile-nav__cta"
+          >
+            {session?.user ? "My account" : "Login"}
           </Link>
-          <Link href="/sell-your-car" className="btn btn--primary mobile-nav__cta">
+          <Link
+            href="/sell-your-car"
+            className="btn btn--primary mobile-nav__cta"
+          >
             Sell Your Car
           </Link>
         </div>

@@ -197,11 +197,11 @@ export async function api(req: Request, env: Backend) {
     const cache = (
       globalThis as typeof globalThis & { caches?: { default?: Cache } }
     ).caches?.default;
-    const key = origin + "/api/cars?schema=3";
+    const key = origin + "/api/cars?schema=4";
     const cached = await cache?.match(key);
     if (cached) return cached;
     const rows = await sql(
-      "SELECT group_concat(json_set(data,'$.slug',slug)) AS payload FROM cars WHERE published=1 GROUP BY rowid / 100 ORDER BY rowid / 100 DESC",
+      "SELECT group_concat(json_set(json_remove(data,'$.source','$.launchSource'),'$.slug',slug)) AS payload FROM cars WHERE published=1 GROUP BY rowid / 100 ORDER BY rowid / 100 DESC",
     ).all();
     const response = new Response(
       "[" + rows.results.map((r) => r.payload).join(",") + "]",
