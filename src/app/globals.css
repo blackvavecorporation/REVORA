@@ -3449,3 +3449,12 @@ a.contact-list__value:hover {
     width: 100%;
   }
 }
+
+.car-card__media .car-save {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: white;
+  color: #17191d;
+}
+.car-card__media .car-save[aria-pressed="true"] { background: #17191d; color: white; }

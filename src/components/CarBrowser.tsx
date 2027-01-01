@@ -1,13 +1,11 @@
 "use client";
+import { useStore,useOptions } from "./Store";
 
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   budgetRanges,
   fuelOptions,
   transmissionOptions,
-  vehicleBrands,
-  vehicleLocations,
-  vehicleYears,
 } from "@/data/vehicles";
 import { siteConfig } from "@/data/site";
 import {
@@ -31,6 +29,8 @@ type CarBrowserProps = {
 };
 
 export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
+  const {vehicleBrands,vehicleLocations,vehicleYears}=useOptions();
+  const {cars}=useStore();
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [sort, setSort] = useState<SortValue>(initialSort);
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -54,7 +54,7 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
     setVisible(PAGE_SIZE);
   };
 
-  const sorted = useMemo(() => filterAndSortVehicles(filters, sort), [filters, sort]);
+  const sorted = useMemo(() => filterAndSortVehicles(filters, sort, cars), [filters, sort, cars]);
 
   const shown = sorted.slice(0, visible);
   const hasFilters = hasActiveFilters(filters, sort);
@@ -115,7 +115,7 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
       <form
         className="filter-panel"
         role="search"
-        aria-label="Filter demonstration inventory"
+        aria-label="Filter cars"
         onSubmit={(event: FormEvent<HTMLFormElement>) => event.preventDefault()}
       >
         <div className="filter-panel__row">
@@ -139,7 +139,7 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
                 setVisible(PAGE_SIZE);
               }}
             >
-              {SORTS.map((option) => (
+              {SORTS.filter(item=>vehicleLocations.length||["newest","oldest"].includes(item.value)).map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -149,7 +149,7 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
         </div>
 
         <div className="form-grid filter-grid">
-          {selects.map((select) => (
+          {selects.filter(item=>vehicleLocations.length||!["budget","location"].includes(item.key)).map((select) => (
             <Field key={select.key} id={select.id} label={select.label}>
               <select
                 id={select.id}
@@ -170,7 +170,7 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
 
         <div className="filter-panel__foot">
           <p className="filter-panel__count" role="status" aria-live="polite">
-            Showing <strong>{shown.length}</strong> of <strong>{sorted.length}</strong> matching demo{" "}
+            Showing <strong>{shown.length}</strong> of <strong>{sorted.length}</strong> matching{" "}
             {sorted.length === 1 ? "listing" : "listings"}
           </p>
           <button type="button" className="text-btn" onClick={clearAll} disabled={!hasFilters}>
@@ -182,16 +182,15 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
       <div className="notice browser-notice">
         <IconInfo />
         <p>
-          <strong>Demonstration inventory.</strong> {siteConfig.demoNotice}
+          <strong>Availability.</strong> {siteConfig.demoNotice}
         </p>
       </div>
 
       {sorted.length === 0 ? (
         <div className="empty-state">
-          <h2>No demo listings match these filters</h2>
+          <h2>No listings match these filters</h2>
           <p>
-            Try a different brand, budget or location. The inventory shown on this page is sample data, so the choice
-            is limited.
+            Try a different brand, budget or location.
           </p>
           <button type="button" className="btn btn--dark" onClick={clearAll}>
             Clear all filters
@@ -200,7 +199,7 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
       ) : (
         <>
           {/* The visible heading for this block is the result count; this h2 keeps the heading order correct (h1 -> h2 -> h3 cards). */}
-          <h2 className="sr-only">Demo vehicle listings</h2>
+          <h2 className="sr-only">Vehicle listings</h2>
           <div className="car-grid">
             {shown.map((vehicle) => (
               <VehicleCard key={vehicle.slug} vehicle={vehicle} />
@@ -213,7 +212,7 @@ export function CarBrowser({ initialFilters, initialSort }: CarBrowserProps) {
                 Load more cars
               </button>
               <p>
-                Showing {shown.length} of {sorted.length} matching demo listings
+                Showing {shown.length} of {sorted.length} matching listings
               </p>
             </div>
           ) : null}

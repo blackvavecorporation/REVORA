@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CustomerShell from "@/components/demo/CustomerShell";
+
 
 export const metadata: Metadata = {
   title: "Customer Dashboard",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function CustomerLayout({ children }: { children: React.ReactNode }) {
-  return <CustomerShell>{children}</CustomerShell>;
+  return <>{children}</>;
 }

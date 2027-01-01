@@ -7,7 +7,7 @@ import { LIMITS } from "@/lib/validation";
 import { FormStatus } from "./FormStatus";
 import { Field, describedBy } from "./Field";
 import { TurnstileField } from "./TurnstileField";
-import { useDemoEnquiry as useEnquiry } from "./useDemoEnquiry";
+import { useEnquiry } from "./useEnquiry";
 
 type Values = {
   fullName: string;
@@ -45,7 +45,7 @@ function formatFileSize(bytes: number): string {
 
 export function SellCarForm() {
   const formRef = useRef<HTMLFormElement>(null);
-  const { phase, errors, message, submit, clearError, resetPhase } = useEnquiry("sell", "Sell Car");
+  const { phase, errors, message, submit, clearError, resetPhase } = useEnquiry("sell");
   const [values, setValues] = useState<Values>(initialValues);
   const [photos, setPhotos] = useState<File[]>([]);
   const [photosError, setPhotosError] = useState("");

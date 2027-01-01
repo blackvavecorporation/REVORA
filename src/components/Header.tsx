@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "./Store";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -7,6 +8,7 @@ import { navLinks } from "@/data/site";
 import { Logo } from "./Logo";
 
 export function Header() {
+  const {session}=useStore();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -47,8 +49,8 @@ export function Header() {
         </nav>
 
         <div className="header-actions">
-          <Link href="/login" className="btn btn--outline btn--sm header-cta">
-            Login
+          <Link href={session?.user?"/customer":"/login"} className="btn btn--outline btn--sm header-cta">
+            {session?.user?"My account":"Login"}
           </Link>
           <Link href="/sell-your-car" className="btn btn--primary btn--sm header-cta">
             Sell Your Car
@@ -85,8 +87,8 @@ export function Header() {
               {link.label}
             </Link>
           ))}
-          <Link href="/login" className="btn btn--outline mobile-nav__cta">
-            Login
+          <Link href={session?.user?"/customer":"/login"} className="btn btn--outline mobile-nav__cta">
+            {session?.user?"My account":"Login"}
           </Link>
           <Link href="/sell-your-car" className="btn btn--primary mobile-nav__cta">
             Sell Your Car

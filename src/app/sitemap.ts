@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { legalDocs } from "@/data/legal";
 import { siteConfig } from "@/data/site";
-import { vehicles } from "@/data/vehicles";
+
 
 type ChangeFrequency = "weekly" | "monthly" | "yearly";
 
@@ -30,12 +30,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
-    })),
-    ...vehicles.map((vehicle) => ({
-      url: `${base}/buy-cars/${vehicle.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
     })),
     ...legalDocs.map((doc) => ({
       url: `${base}/legal/${doc.slug}`,

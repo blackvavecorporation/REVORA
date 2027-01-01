@@ -1,15 +1,7 @@
-// Shared filter, sort and URL-parameter helpers for the Buy Cars page.
-// Used on the server (initial render of /buy-cars) and in the browser (CarBrowser),
-// so the server-rendered grid and the hydrated grid always agree.
-
 import {
   budgetRanges,
   fuelOptions,
   transmissionOptions,
-  vehicleBrands,
-  vehicleLocations,
-  vehicleYears,
-  vehicles,
   type Vehicle,
 } from "../data/vehicles";
 
@@ -39,25 +31,25 @@ export const emptyFilters: Filters = { q: "", brand: "", budget: "", year: "", f
 
 export type ParamSource = { get(key: string): string | null };
 
-export function readFilters(params: ParamSource): Filters {
+export function readFilters(params: ParamSource, options: {vehicleBrands:string[];vehicleLocations:string[];vehicleYears:number[]}): Filters {
   const pick = (key: string, allowed: string[]) => {
     const value = params.get(key) ?? "";
     return allowed.includes(value) ? value : "";
   };
   return {
     q: (params.get("q") ?? "").slice(0, 80),
-    brand: pick("brand", vehicleBrands),
+    brand: pick("brand", options.vehicleBrands),
     budget: pick(
       "budget",
       budgetRanges.map((range) => range.value),
     ),
     year: pick(
       "year",
-      vehicleYears.map(String),
+      options.vehicleYears.map(String),
     ),
     fuel: pick("fuel", fuelOptions),
     transmission: pick("transmission", transmissionOptions),
-    location: pick("location", vehicleLocations),
+    location: pick("location", options.vehicleLocations),
   };
 }
 
@@ -66,13 +58,13 @@ export function readSort(params: ParamSource): SortValue {
   return SORTS.some((option) => option.value === value) ? (value as SortValue) : "newest";
 }
 
-export function filterAndSortVehicles(filters: Filters, sort: SortValue, source: Vehicle[] = vehicles): Vehicle[] {
+export function filterAndSortVehicles(filters: Filters, sort: SortValue, source: Vehicle[]): Vehicle[] {
   const query = filters.q.trim().toLowerCase();
   const range = budgetRanges.find((item) => item.value === filters.budget);
 
   const matched = source.filter((vehicle) => {
     if (filters.brand && vehicle.brand !== filters.brand) return false;
-    if (range && (vehicle.price < range.min || (range.max !== null && vehicle.price > range.max))) return false;
+    if (range && (!vehicle.price || vehicle.price < range.min || (range.max !== null && vehicle.price > range.max))) return false;
     if (filters.year && String(vehicle.year) !== filters.year) return false;
     if (filters.fuel && vehicle.fuel !== filters.fuel) return false;
     if (filters.transmission && vehicle.transmission !== filters.transmission) return false;

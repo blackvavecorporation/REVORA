@@ -16,7 +16,7 @@ export const siteConfig = {
   locale: business.locale,
   copyright: `Copyright © ${new Date().getFullYear()} ${name}. All Rights Reserved.`,
   demoNotice:
-    "The cars shown on this website are sample listings for demonstration only. They are not vehicles currently available for sale.",
+    "Catalogue models are for reference. Only cars marked in stock are offered for sale.",
   contact: {
     phone: business.phone || "To be confirmed",
     phoneHref: business.phoneHref,
@@ -165,7 +165,7 @@ export const services: Service[] = [
     summary:
       "Shortlist suitable cars and understand each listing before you commit.",
     description:
-      "Tell us your budget, preferred body type and location. We help you compare demonstration and live listings, explain the details that matter and arrange a viewing when you find a car you like.",
+      "Tell us your budget, preferred body type and location. We help you compare Indian models and available cars, explain the details that matter and arrange a viewing when you find a car you like.",
     covers: ["Shortlisting cars that match your budget", "Explaining listing details", "Arranging viewings and test drives"],
     icon: "search",
     published: true,

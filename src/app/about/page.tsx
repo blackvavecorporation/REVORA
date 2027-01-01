@@ -118,7 +118,7 @@ export default function AboutPage() {
               first and keeps the decision with you.
             </p>
             <Link href="/buy-cars" className="text-link">
-              Explore demo listings <span aria-hidden="true">→</span>
+              Explore cars <span aria-hidden="true">→</span>
             </Link>
           </div>
 
@@ -162,7 +162,7 @@ export default function AboutPage() {
 
       <CtaBand
         title="Let's find your next chapter."
-        text="Browse the demo inventory to see how listings look, or send us a few details about the car you want to sell."
+        text="Explore Indian models and variants, or send us a few details about the car you want to sell."
       />
     </>
   );

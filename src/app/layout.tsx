@@ -4,7 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { siteConfig } from "@/data/site";
-import { DemoProvider } from "@/components/demo/DemoProvider";
+import { Store } from "@/components/Store";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -86,11 +86,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main">
           Skip to main content
         </a>
-        <Header />
+        <Store><Header />
         <main id="main">
-          <DemoProvider>{children}</DemoProvider>
+          {children}
         </main>
-        <Footer />
+        <Footer /></Store>
       </body>
     </html>
   );

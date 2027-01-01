@@ -6,7 +6,7 @@ import { enquiryCategories } from "@/data/site";
 import { FormStatus } from "./FormStatus";
 import { Field, describedBy } from "./Field";
 import { TurnstileField } from "./TurnstileField";
-import { useDemoEnquiry as useEnquiry } from "./useDemoEnquiry";
+import { useEnquiry } from "./useEnquiry";
 
 type Values = {
   name: string;
@@ -18,7 +18,7 @@ type Values = {
 
 export function ContactForm({ defaultCategory = "" }: { defaultCategory?: string }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const { phase, errors, message, submit, clearError, resetPhase } = useEnquiry("contact", "Contact Form");
+  const { phase, errors, message, submit, clearError, resetPhase } = useEnquiry("contact");
 
   const initialValues: Values = { name: "", email: "", phone: "", category: defaultCategory, message: "" };
   const [values, setValues] = useState<Values>(initialValues);

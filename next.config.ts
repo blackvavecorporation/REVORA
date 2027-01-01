@@ -43,6 +43,11 @@ const nextConfig: NextConfig = {
     // Cache optimised images for 30 days instead of the 60-second default.
     minimumCacheTTL: 2592000,
   },
+  async redirects() {
+    return process.env.VERCEL_ENV === "production" && !process.env.CF_EXPORT ? [
+      {source:"/:path*",destination:"https://revora-web.blackvavecorporation.workers.dev/:path*",permanent:false}
+    ] : [];
+  },
   async headers() {
     return [
       {

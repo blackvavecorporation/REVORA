@@ -71,7 +71,7 @@ Each service in `services` has a `published` flag. **Car Inspection Coordination
 
 ### Demonstration inventory
 
-The twenty cars in `src/data/vehicles.ts` are **sample listings**, not vehicles for sale. The UI labels every card, detail page, search panel and Buy Cars notice accordingly. Replace the array (and photos in `public/images/cars/`) when real inventory is connected, and update or remove `siteConfig.demoNotice` once live listings are shown.
+The public catalogue comes from D1. Test fixtures live only under tests. Only admin-published stock has a sale price.
 
 ## Enquiry forms and delivery
 
@@ -185,28 +185,38 @@ Contact category and car search parameters are read on the client.
 Only /api/enquiry uses the Worker application code. It validates requests
 and writes directly to D1. There is no runtime Vercel dependency.
 To change the canonical host, edit NEXT_PUBLIC_SITE_URL in the build script.
-To enable photos, bind the private PHOTOS bucket in cloudflare/site.toml
-and update the photo flag in scripts/cloudflare-build.mjs after storage testing.
+### Live data
 
-## Vercel fallback and standalone Cloudflare enquiry intake
+The website Worker owns the account, inventory and enquiry APIs. Vercel production
+redirects to Cloudflare. Next dev alone is a UI preview. To run the integrated
+app locally, use Node 24, npm ci, npm run cf:build and Wrangler 4.177.0 with
+--config cloudflare/site.toml. Apply D1 migrations locally, run node scripts/media.mjs
+and use kv bulk put .wrangler/media.json --binding MEDIA --local. Set a local
+AUTH_PEPPER in cloudflare/.dev.vars and run Wrangler dev with HTTPS. Never
+copy the production secret or customer data to local development.
 
-Production uses the Next.js validation endpoint, then an authenticated Worker
-and D1. Dashboard accounts and inventory remain demo-only. Use the Cloudflare
-D1 console with restricted account access for the enquiry queue. Treat details
-as personal data. Never export them to the demo dashboard.
+For production, apply pending migrations with the site config and --remote.
+The AUTH_PEPPER secret must remain stable. Losing it invalidates all password
+verifiers. Public registration always creates a customer. Email ownership is
+not verified. Verify the operator and account ID independently before promoting
+that exact ID in D1. Never grant admin by matching an unverified email alone.
 
-From the repo root, use Node 24 for tests and run these commands for a Worker release.
+Customers save cars and see enquiries submitted during their authenticated
+session. Guest enquiries are never claimed by matching an email. Admins manage
+stock at /admin/vehicles and enquiry status at /admin. Archive removes listings
+from the catalogue. It does not delete the public photos. Use only publication-ready
+photos without private metadata. Private seller photos use the separate PRIVATE
+KV namespace. Remove the corresponding keys when deleting enquiries.
 
-    npx wrangler@4 d1 migrations apply revora-enquiries --remote --config cloudflare/wrangler.toml
-    npx wrangler@4 deploy --config cloudflare/wrangler.toml
+Seed models are Indian market references, not dealer stock. See the
+[Hyundai variants](https://www.carwale.com/news/allnew-hyundai-i20-variants-explained/),
+[Baleno listings](https://www.cars24.com/buy-used-maruti-baleno-2021-cars/),
+[Honda WR-V](https://www.carwale.com/used/surat/honda-wr-v/uz5pty1y/) and
+[BMW India launch](https://www.prnewswire.com/in/news-releases/the-business-athlete-the-all-new-bmw-5-series-launched-in-india-631548833.html).
+New published vehicles use /car?slug=... and require no rebuild.
+The original images are illustrative. To refresh public JPEGs, run
+node scripts/media.mjs and then Wrangler kv bulk put .wrangler/media.json
+--binding MEDIA --remote --config cloudflare/site.toml before publishing.
 
-Set INTAKE_SECRET with Wrangler secret put and use the same value for the
-Vercel production secret ENQUIRY_WEBHOOK_TOKEN. Set ENQUIRY_WEBHOOK_URL to the
-HTTPS Worker URL ending in /enquiries. Build with NEXT_PUBLIC_LIVE_ENQUIRIES=true
-only for live intake. Leave previews and local QA in demo mode.
-
-For photos, enable R2, create a private revora-enquiry-photos bucket, uncomment
-the PHOTOS binding in cloudflare/wrangler.toml and redeploy the Worker. Verify
-a test upload before rebuilding Next.js with NEXT_PUBLIC_PHOTOS_ENABLED=true.
-The live form caps uploads at 4 MB combined. When removing a lead, also remove
-its private object keys from R2. Git pushes alone do not deploy Worker changes.
+The older revora-intake Worker remains a separate webhook for legacy clients.
+It does not serve the website or own customer sessions.

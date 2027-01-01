@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { useDemoEnquiry } from "./useDemoEnquiry";
+import { useEnquiry } from "./useEnquiry";
 import { Field, describedBy } from "./Field";
 import { FormStatus } from "./FormStatus";
 
@@ -21,10 +21,7 @@ const sources: Record<Variant, string> = {
 
 export function SimpleEnquiryForm({ variant, vehicle }: { variant: Variant; vehicle?: string }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const { phase, errors, message, submit, clearError, resetPhase } = useDemoEnquiry(
-    "contact",
-    sources[variant],
-  );
+  const { phase, errors, message, submit, clearError, resetPhase } = useEnquiry("contact");
   const [values, setValues] = useState({ name: "", phone: "", email: "", details: "" });
 
   const update = (key: keyof typeof values) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

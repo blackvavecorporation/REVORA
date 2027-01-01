@@ -44,7 +44,7 @@ export type EnquiryHandlerOptions = {
   env?: Record<string, string | undefined>;
   /** Fetch implementation for provider calls. Defaults to global fetch. */
   fetchImpl?: typeof fetch;
-  persist?: (form: FormData) => Promise<Response>;
+  persist?: (form: FormData, request: Request) => Promise<Response>;
   /** Clock, injectable for tests. */
   now?: () => number;
   /** Structured logger. Never receives names, emails, phone numbers or message bodies. */
@@ -379,6 +379,7 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
   }
 
   async function sendWebhook(
+    request: Request,
     env: Record<string, string | undefined>,
     kind: EnquiryKind,
     data: EnquiryData,
@@ -394,7 +395,7 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
     for (const file of photos) outgoing.append("photos", file, subjectLine(file.name, 120) || "photo");
     try {
       if (options.persist) {
-        const saved = await options.persist(outgoing);
+        const saved = await options.persist(outgoing, request);
         return saved.ok ? { ok: true, provider: "d1" }
           : { ok: false, provider: "d1", reason: "provider_status", status: saved.status };
       }
@@ -588,7 +589,7 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
 
     // Duplicate suppression for recently delivered, identical enquiries.
     const photoNames = photos.map((file) => file.name);
-    const fp = fingerprint(kind, data, photoNames);
+    const fp = fingerprint(kind, data, photoNames) + createHash("sha256").update(request.headers.get("cookie") || "").digest("hex");
     const nowMs = now();
     const seenAt = deliveredFingerprints.get(fp);
     if (seenAt !== undefined) {
@@ -601,7 +602,7 @@ export function createEnquiryHandler(options: EnquiryHandlerOptions = {}) {
     // 8. Deliver.
     const summary = buildSummary(kind, data, photoNames, business.name);
     const outcome = options.persist || webhookUrl
-      ? await sendWebhook(env, kind, data, summary, photos)
+      ? await sendWebhook(request, env, kind, data, summary, photos)
       : await sendResendEmail(
           env,
           kind,

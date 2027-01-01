@@ -72,7 +72,7 @@ export function Footer() {
           <p>{siteConfig.copyright}</p>
           <p>{siteConfig.tagline}</p>
           <p>
-            <Link href="/admin">Explore Admin Demo</Link> · <Link href="/customer">Explore Customer Demo</Link>
+            <Link href="/login">Sign in or register</Link> · <Link href="/customer">My account</Link>
           </p>
         </div>
       </div>

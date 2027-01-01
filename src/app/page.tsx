@@ -5,10 +5,10 @@ import { CtaBand } from "@/components/CtaBand";
 import { IconCheckCircle } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { ProcessTabs } from "@/components/ProcessTabs";
-import { VehicleCard } from "@/components/VehicleCard";
+import { Featured } from "@/components/Store";
 import { VehicleSearchForm } from "@/components/VehicleSearchForm";
 import { activeServices, reviewNote, serviceApproach, siteConfig, whyChoose } from "@/data/site";
-import { featuredVehicles } from "@/data/vehicles";
+
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -91,8 +91,7 @@ export default function HomePage() {
               <p className="eyebrow">Featured Cars</p>
               <h2 id="featured-title">A first look at the {siteConfig.name} marketplace</h2>
               <p>
-                Sample listings that show how a {siteConfig.name} car card is presented: clear photos, key facts and a
-                displayed price.
+                Compare models and variants sold in India.
               </p>
             </div>
             <Link href="/buy-cars" className="text-link">
@@ -101,14 +100,12 @@ export default function HomePage() {
           </div>
 
           <div className="car-grid">
-            {featuredVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.slug} vehicle={vehicle} />
-            ))}
+            <Featured />
           </div>
 
           <div className="featured-foot">
             <Link href="/buy-cars" className="btn btn--outline">
-              Browse all demo listings
+              Browse all cars
             </Link>
             <p>{siteConfig.demoNotice}</p>
           </div>
@@ -226,11 +223,11 @@ export default function HomePage() {
 
       <section className="section section--alt" aria-labelledby="demo-title">
         <div className="container">
-          <h2 id="demo-title">Explore the REVORA demo</h2>
-          <p>Try the simulated admin and customer dashboards. No real login or data is used.</p>
+          <h2 id="demo-title">Your REVORA account</h2>
+          <p>Save cars and follow your enquiries.</p>
           <div className="cta-band__actions">
-            <Link href="/admin" className="btn btn--primary">Explore Admin Demo</Link>
-            <Link href="/customer" className="btn btn--light">Explore Customer Demo</Link>
+            <Link href="/login" className="btn btn--primary">Sign in or register</Link>
+            <Link href="/customer" className="btn btn--light">My account</Link>
           </div>
         </div>
       </section>

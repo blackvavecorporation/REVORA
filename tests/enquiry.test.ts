@@ -16,6 +16,7 @@ import {
 } from "../src/lib/enquiry-service";
 import { isConfigured, missingBusinessConfig } from "../src/config/site.config";
 import { resolveLegalText } from "../src/lib/legal";
+import * as inventory from "./vehicle-fixtures";
 import { filterAndSortVehicles, filterQuery, readFilters, readSort } from "../src/lib/vehicle-filters";
 import { legalDocs } from "../src/data/legal";
 
@@ -468,24 +469,24 @@ test("legal resolver: fills known values, keeps unknown brackets visible, protec
 
 test("vehicle filters: read from URL, filter, sort and rebuild query", () => {
   const params = new URLSearchParams("brand=BMW&budget=2000000-4000000&sort=price-desc&brand=EVIL");
-  const filters = readFilters(params);
+  const filters = readFilters(params,inventory);
   assert.equal(filters.brand, "BMW");
   assert.equal(filters.budget, "2000000-4000000");
   assert.equal(readSort(params), "price-desc");
   assert.equal(readSort(new URLSearchParams("sort=bogus")), "newest");
-  const bad = readFilters(new URLSearchParams("brand=NotABrand"));
+  const bad = readFilters(new URLSearchParams("brand=NotABrand"),inventory);
   assert.equal(bad.brand, "");
 
-  const bmw = filterAndSortVehicles(filters, "price-desc");
+  const bmw = filterAndSortVehicles(filters, "price-desc",inventory.vehicles);
   assert.equal(bmw.length, 4);
   assert.ok(bmw[0].price >= bmw[1].price);
   assert.ok(bmw.every((vehicle) => vehicle.brand === "BMW"));
 
-  assert.equal(filterAndSortVehicles(readFilters(new URLSearchParams()), "newest").length, 20);
-  const noMatch = filterAndSortVehicles({ ...filters, q: "zzzz-no-match" }, "newest");
+  assert.equal(filterAndSortVehicles(readFilters(new URLSearchParams(),inventory), "newest",inventory.vehicles).length, 20);
+  const noMatch = filterAndSortVehicles({ ...filters, q: "zzzz-no-match" }, "newest",inventory.vehicles);
   assert.equal(noMatch.length, 0);
   assert.equal(filterQuery(filters, "price-desc"), "?brand=BMW&budget=2000000-4000000&sort=price-desc");
-  assert.equal(filterQuery(readFilters(new URLSearchParams()), "newest"), "");
+  assert.equal(filterQuery(readFilters(new URLSearchParams(),inventory), "newest"), "");
 });
 
 import intake from "../cloudflare/intake";
@@ -539,9 +540,9 @@ test("Cloudflare site validates before persisting directly to D1", async () => {
     ASSETS: { fetch: async () => new Response("static") },
     DB: { prepare: () => ({ bind: () => ({ run: async () => ++writes }) }) },
   };
-  assert.equal((await siteWorker.fetch(post(contactForm({ name: "" })), env)).status, 422);
+  assert.equal((await siteWorker.fetch(post(contactForm({ name: "" })), env as unknown as Parameters<typeof siteWorker.fetch>[1])).status, 422);
   assert.equal(writes, 0);
-  const response = await siteWorker.fetch(post(contactForm()), env);
+  const response = await siteWorker.fetch(post(contactForm()), env as unknown as Parameters<typeof siteWorker.fetch>[1]);
   assert.equal((await readJson(response)).provider, "d1");
   assert.equal(writes, 1);
 });

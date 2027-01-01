@@ -9,9 +9,22 @@ preview_urls = false
 directory = "../out"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/images/*", "/og-cover.jpg"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "revora-enquiries"
 database_id = "b2ef60f9-d96d-4f3c-bff8-4cefc5bab6e1"
+
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "1220db66ebde4c1994d6a86969c6242d"
+
+[[kv_namespaces]]
+binding = "PRIVATE"
+id = "74e29891810743cea916c7cf0f71bace"
+
+[[ratelimits]]
+name = "AUTH_LIMIT"
+namespace_id = "10731"
+simple = { limit = 12, period = 60 }

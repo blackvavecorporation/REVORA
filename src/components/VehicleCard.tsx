@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatINR, formatKm, locationLabel, type Vehicle } from "@/data/vehicles";
 import { IconCalendar, IconFuel, IconGauge, IconGear, IconPin } from "./Icons";
-import { useDemo } from "./demo/DemoProvider";
+import { useStore } from "./Store";
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const title = `${vehicle.brand} ${vehicle.model}`;
-  const href = `/buy-cars/${vehicle.slug}`;
-  const { savedCars, toggleSavedCar } = useDemo();
-  const saved = savedCars.includes(vehicle.slug);
+  const href = `/car?slug=${vehicle.slug}`;
+  const { session, save: toggleSavedCar } = useStore();
+  const saved = session?.saved.includes(vehicle.slug);
 
   return (
     <article className="car-card">
@@ -21,8 +21,8 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 390px"
         />
-        <span className="car-card__badge">Demo listing</span>
-        <button type="button" className="text-btn" onClick={() => toggleSavedCar(vehicle.slug)} aria-pressed={saved}>
+        <span className="car-card__badge">{vehicle.price ? "In stock" : "Catalogue"}</span>
+        <button type="button" className="btn btn--outline btn--sm car-save" onClick={() => toggleSavedCar(vehicle.slug)} aria-pressed={saved}>
           {saved ? "Saved" : "Save"}
         </button>
       </div>
@@ -38,7 +38,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             <IconCalendar /> {vehicle.year}
           </span>
           <span>
-            <IconGauge /> {formatKm(vehicle.km)}
+            <IconGauge /> {vehicle.price ? formatKm(vehicle.km) : "India"}
           </span>
         </div>
         <div className="car-card__meta">
@@ -51,11 +51,11 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         </div>
         <div className="car-card__meta">
           <span>
-            <IconPin /> {locationLabel(vehicle)}
+            <IconPin /> {vehicle.price ? locationLabel(vehicle) : "Indian market"}
           </span>
         </div>
         <div className="car-card__foot">
-          <p className="car-card__price">{formatINR(vehicle.price)}</p>
+          <p className="car-card__price">{vehicle.price ? formatINR(vehicle.price) : "Enquire"}</p>
           <Link href={href} className="car-card__link" aria-label={`View details of ${vehicle.year} ${title}`}>
             View Details <span aria-hidden="true">→</span>
           </Link>
